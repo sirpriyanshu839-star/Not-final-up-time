@@ -1,0 +1,5 @@
+- [Orval query-param collision](orval-query-param-collision.md) — adding query params to endpoints that also have path params causes TS2308 in api-zod barrel; remove query params from those operations.
+- [Monitoring engine pattern](monitoring-engine.md) — background engine uses setInterval per monitor, reschedules every 5min to pick up new monitors; started in app.ts via startMonitoringEngine().
+- [Interval enforcement](interval-enforcement.md) — monitor interval stored in seconds; min=300s for normal users, 60s for admin; enforced in _validate_interval() in monitors.py; interval and interval_seconds columns kept in sync.
+- [Admin panel auth](admin-auth.md) — /api/admin/* requires Google OAuth session cookie + ADMIN_ACCESS_KEY; returns 404 (not 403) for unauth; ADMIN_EMAILS env var must be populated for admin login to work.
+- [Telegram bot](telegram-bot.md) — @Cortexuptime_bot, python-telegram-bot v22.8, polling mode; connect flow: POST /api/telegram/connect-code → deep_link → user clicks Start → bot /start handler stores chat_id → frontend polls /api/telegram/status.

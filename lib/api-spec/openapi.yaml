@@ -1,0 +1,734 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: UptimeWatch API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: monitors
+    description: Monitor management
+  - name: logs
+    description: Uptime logs and metrics
+  - name: incidents
+    description: Incident management
+  - name: status-pages
+    description: Public status pages
+  - name: integrations
+    description: Integration channels
+  - name: team
+    description: Team management
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /monitors:
+    get:
+      operationId: listMonitors
+      tags: [monitors]
+      summary: List all monitors
+      responses:
+        "200":
+          description: List of monitors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Monitor"
+    post:
+      operationId: createMonitor
+      tags: [monitors]
+      summary: Create a new monitor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MonitorInput"
+      responses:
+        "201":
+          description: Created monitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Monitor"
+
+  /monitors/summary:
+    get:
+      operationId: getMonitorsSummary
+      tags: [monitors]
+      summary: Get monitors summary stats
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonitorsSummary"
+
+  /monitors/{id}:
+    get:
+      operationId: getMonitor
+      tags: [monitors]
+      summary: Get a monitor by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Monitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Monitor"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateMonitor
+      tags: [monitors]
+      summary: Update a monitor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MonitorUpdate"
+      responses:
+        "200":
+          description: Updated monitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Monitor"
+    delete:
+      operationId: deleteMonitor
+      tags: [monitors]
+      summary: Delete a monitor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /monitors/{id}/pause:
+    post:
+      operationId: pauseMonitor
+      tags: [monitors]
+      summary: Pause a monitor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paused monitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Monitor"
+
+  /monitors/{id}/resume:
+    post:
+      operationId: resumeMonitor
+      tags: [monitors]
+      summary: Resume a monitor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resumed monitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Monitor"
+
+  /monitors/{id}/stats:
+    get:
+      operationId: getMonitorStats
+      tags: [logs]
+      summary: Get uptime stats for a monitor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonitorStats"
+
+  /monitors/{id}/logs:
+    get:
+      operationId: getMonitorLogs
+      tags: [logs]
+      summary: Get uptime logs for a monitor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UptimeLog"
+
+  /monitors/{id}/response-times:
+    get:
+      operationId: getMonitorResponseTimes
+      tags: [logs]
+      summary: Get response time chart data for a monitor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Response time data points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResponseTimePoint"
+
+  /monitors/{id}/incidents:
+    get:
+      operationId: getMonitorIncidents
+      tags: [incidents]
+      summary: Get incidents for a monitor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+
+  /status-pages:
+    get:
+      operationId: listStatusPages
+      tags: [status-pages]
+      summary: List all status pages
+      responses:
+        "200":
+          description: Status pages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StatusPage"
+    post:
+      operationId: createStatusPage
+      tags: [status-pages]
+      summary: Create a status page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusPageInput"
+      responses:
+        "201":
+          description: Created status page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusPage"
+
+  /status-pages/{id}:
+    get:
+      operationId: getStatusPage
+      tags: [status-pages]
+      summary: Get a status page by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Status page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusPage"
+    delete:
+      operationId: deleteStatusPage
+      tags: [status-pages]
+      summary: Delete a status page
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /status/{slug}:
+    get:
+      operationId: getPublicStatusPage
+      tags: [status-pages]
+      summary: Get public status page data
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public status page data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicStatusPage"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /integrations:
+    get:
+      operationId: listIntegrations
+      tags: [integrations]
+      summary: List all integration channels
+      responses:
+        "200":
+          description: Integrations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Integration"
+
+  /team/members:
+    get:
+      operationId: listTeamMembers
+      tags: [team]
+      summary: List team members
+      responses:
+        "200":
+          description: Team members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamMember"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    Monitor:
+      type: object
+      required:
+        - id
+        - name
+        - type
+        - target
+        - interval
+        - status
+        - createdAt
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [http, port, ping, keyword, api, udp]
+        target:
+          type: string
+        port:
+          type: ["integer", "null"]
+        interval:
+          type: integer
+          description: Check interval in seconds (min 60)
+        status:
+          type: string
+          enum: [up, down, paused, pending]
+        httpMethod:
+          type: ["string", "null"]
+        keyword:
+          type: ["string", "null"]
+        keywordExists:
+          type: ["boolean", "null"]
+        customHeaders:
+          type: ["string", "null"]
+          description: JSON string of custom headers
+        requestBody:
+          type: ["string", "null"]
+        responseTimeThreshold:
+          type: ["integer", "null"]
+          description: Threshold in ms for slow response flag
+        regions:
+          type: ["string", "null"]
+          description: Comma-separated list of regions
+        sslExpiresAt:
+          type: ["string", "null"]
+        domainExpiresAt:
+          type: ["string", "null"]
+        lastCheckedAt:
+          type: ["string", "null"]
+        lastResponseTime:
+          type: ["integer", "null"]
+        uptime24h:
+          type: ["number", "null"]
+        uptime7d:
+          type: ["number", "null"]
+        uptime30d:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+
+    MonitorInput:
+      type: object
+      required: [name, type, target, interval]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [http, port, ping, keyword, api, udp]
+        target:
+          type: string
+        port:
+          type: ["integer", "null"]
+        interval:
+          type: integer
+          default: 60
+        httpMethod:
+          type: ["string", "null"]
+        keyword:
+          type: ["string", "null"]
+        keywordExists:
+          type: ["boolean", "null"]
+        customHeaders:
+          type: ["string", "null"]
+        requestBody:
+          type: ["string", "null"]
+        responseTimeThreshold:
+          type: ["integer", "null"]
+        regions:
+          type: ["string", "null"]
+
+    MonitorUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [http, port, ping, keyword, api, udp]
+        target:
+          type: string
+        port:
+          type: ["integer", "null"]
+        interval:
+          type: integer
+        httpMethod:
+          type: ["string", "null"]
+        keyword:
+          type: ["string", "null"]
+        keywordExists:
+          type: ["boolean", "null"]
+        customHeaders:
+          type: ["string", "null"]
+        requestBody:
+          type: ["string", "null"]
+        responseTimeThreshold:
+          type: ["integer", "null"]
+        regions:
+          type: ["string", "null"]
+
+    MonitorStats:
+      type: object
+      required: [monitorId, uptime24h, uptime7d, uptime30d, uptime90d, totalChecks, successChecks, avgResponseTime, minResponseTime, maxResponseTime]
+      properties:
+        monitorId:
+          type: integer
+        uptime24h:
+          type: number
+        uptime7d:
+          type: number
+        uptime30d:
+          type: number
+        uptime90d:
+          type: number
+        totalChecks:
+          type: integer
+        successChecks:
+          type: integer
+        avgResponseTime:
+          type: ["number", "null"]
+        minResponseTime:
+          type: ["integer", "null"]
+        maxResponseTime:
+          type: ["integer", "null"]
+        mtbf:
+          type: ["number", "null"]
+          description: Mean time between failures in minutes
+
+    MonitorsSummary:
+      type: object
+      required: [total, up, down, paused, pending, overallUptime24h, incidents24h, mtbf]
+      properties:
+        total:
+          type: integer
+        up:
+          type: integer
+        down:
+          type: integer
+        paused:
+          type: integer
+        pending:
+          type: integer
+        overallUptime24h:
+          type: number
+        incidents24h:
+          type: integer
+        mtbf:
+          type: ["number", "null"]
+
+    UptimeLog:
+      type: object
+      required: [id, monitorId, status, checkedAt]
+      properties:
+        id:
+          type: integer
+        monitorId:
+          type: integer
+        status:
+          type: integer
+          description: 1 = up, 0 = down
+        responseTime:
+          type: ["integer", "null"]
+        httpStatusCode:
+          type: ["integer", "null"]
+        region:
+          type: ["string", "null"]
+        isSlowResponse:
+          type: ["boolean", "null"]
+        error:
+          type: ["string", "null"]
+        checkedAt:
+          type: string
+
+    ResponseTimePoint:
+      type: object
+      required: [time, responseTime, status]
+      properties:
+        time:
+          type: string
+        responseTime:
+          type: ["integer", "null"]
+        status:
+          type: integer
+
+    Incident:
+      type: object
+      required: [id, monitorId, startedAt, resolved]
+      properties:
+        id:
+          type: integer
+        monitorId:
+          type: integer
+        startedAt:
+          type: string
+        resolvedAt:
+          type: ["string", "null"]
+        resolved:
+          type: boolean
+        durationMinutes:
+          type: ["integer", "null"]
+        cause:
+          type: ["string", "null"]
+
+    StatusPage:
+      type: object
+      required: [id, name, slug, isPublic, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        isPublic:
+          type: boolean
+        createdAt:
+          type: string
+        monitorIds:
+          type: array
+          items:
+            type: integer
+
+    StatusPageInput:
+      type: object
+      required: [name, slug]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        isPublic:
+          type: boolean
+        monitorIds:
+          type: array
+          items:
+            type: integer
+
+    PublicStatusPage:
+      type: object
+      required: [name, slug, monitors, overallStatus]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        overallStatus:
+          type: string
+          enum: [operational, degraded, partial_outage, major_outage]
+        monitors:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicMonitorStatus"
+
+    PublicMonitorStatus:
+      type: object
+      required: [name, status, uptime24h, uptime7d]
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [up, down, paused, pending]
+        uptime24h:
+          type: number
+        uptime7d:
+          type: number
+        lastResponseTime:
+          type: ["integer", "null"]
+
+    Integration:
+      type: object
+      required: [id, name, type, isAvailable, isConnected]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        isAvailable:
+          type: boolean
+        isConnected:
+          type: boolean
+        config:
+          type: ["string", "null"]
+          description: JSON config blob
+
+    TeamMember:
+      type: object
+      required: [id, name, email, role, joinedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [owner, member]
+        joinedAt:
+          type: string
